@@ -1,3 +1,4 @@
+function getStarted(){document.getElementById('welcomeSection').classList.add('hidden');document.getElementById('authSection').classList.remove('hidden');}
 // Cyber Crime Reporting System - Frontend
 const API = '/api';
 let token = localStorage.getItem('token');
@@ -110,7 +111,7 @@ async function deleteReport(id) {
 
 function render() {
   const loggedIn = !!token;
-  authSection.classList.toggle('hidden', loggedIn);
+  authSection.classList.toggle('hidden', loggedIn); if(loggedIn) document.getElementById('welcomeSection').classList.add('hidden');
   appSection.classList.toggle('hidden', !loggedIn);
   userBar.classList.toggle('hidden', !loggedIn);
   if (loggedIn) {
