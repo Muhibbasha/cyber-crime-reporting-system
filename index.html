@@ -15,8 +15,19 @@
   </div>
 </header>
 
+<!-- Welcome / Get Started -->
+<section id="welcomeSection" class="welcome">
+  <div class="welcome-card">
+    <div class="welcome-icon">🛡️</div>
+    <h2>Cyber Crime<br>Online Complaint</h2>
+    <p>Report online fraud, hacking, phishing and other cyber crimes. Track your complaint status anytime.</p>
+    <button class="get-started" onclick="getStarted()">Get Started →</button>
+    <p class="hint">Safe • Fast • Free</p>
+  </div>
+</section>
+
 <!-- Login / Register -->
-<section id="authSection" class="card">
+<section id="authSection" class="card hidden">
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="showTab('login')">Login</button>
     <button id="tabRegister" onclick="showTab('register')">Register</button>
@@ -54,6 +65,9 @@
       </select>
       <input type="date" id="incidentDate">
       <textarea id="description" placeholder="Describe what happened..." rows="4" required></textarea>
+      <input type="text" id="place" placeholder="Place / Area (e.g. Chennai, Anna Nagar)" required>
+      <input type="text" id="address" placeholder="Your Address" required>
+      <input type="tel" id="phone" placeholder="Phone Number" required>
       <input type="text" id="suspectInfo" placeholder="Suspect info (phone / email / account, if known)">
       <input type="text" id="evidence" placeholder="Evidence link (screenshot / URL, if any)">
       <button type="submit" class="primary">Submit Report</button>
