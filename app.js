@@ -3,6 +3,7 @@ function getStarted(){document.getElementById('welcomeSection').classList.add('h
 const API = '/api';
 let token = localStorage.getItem('token');
 let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+let lastReports = [];
 
 async function api(path, options = {}) {
   const res = await fetch(API + path, {
@@ -72,8 +73,23 @@ async function loadStats() {
 async function loadReports() {
   const q = new URLSearchParams({ search: search.value, status: statusFilter.value });
   const { reports } = await api('/reports?' + q);
+  lastReports = reports;
+  renderAllTable(reports);
+  const isAdmin = currentUser.role === 'admin';
+  document.getElementById('backupBtn').classList.toggle('hidden', !isAdmin);
+  if (isAdmin && reports.length) {
+    const byPlace = {};
+    reports.forEach(r => { const p = (r.place || 'No place given').trim(); byPlace[p] = (byPlace[p] || 0) + 1; });
+    document.getElementById('placeSummary').innerHTML =
+      '<h3>📍 Complaints by Place / Sector</h3>' +
+      Object.entries(byPlace).sort((x,y)=>y[1]-x[1])
+        .map(([p,n]) => `<p class="meta"><b>${p}</b> — ${n} complaint${n>1?'s':''}</p>`).join('');
+  } else {
+    document.getElementById('placeSummary').innerHTML = '';
+  }
   document.getElementById('listTitle').textContent =
-    currentUser.role === 'admin' ? '📋 All Reports (Admin)' : '📋 My Reports';
+    currentUser.role === 'admin' ? '📋 Page 3: All Complaints (Admin)' : '📋 My Complaints';
+  document.getElementById('tabPageAll').textContent = currentUser.role==='admin' ? '📋 All Complaints' : '📋 My Complaints';
   reportList.innerHTML = reports.length ? reports.map(r => `
     <div class="report">
       <span class="badge ${r.status.split(' ')[0]}">${r.status}</span>
@@ -123,3 +139,31 @@ function render() {
   }
 }
 render();
+
+function downloadBackup() {
+  if (!lastReports.length) { alert('No complaints to download yet.'); return; }
+  const cols = ['complaintId','title','category','status','reporterName','reporterEmail','phone','place','address','description','suspectInfo','evidence','incidentDate','createdAt'];
+  const esc = v => '"' + String(v ?? '').replaceAll('"','""') + '"';
+  const csv = [cols.join(',')].concat(lastReports.map(r => cols.map(c => esc(r[c])).join(','))).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'cyber-crime-complaints-backup.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function showPage(p){
+  document.getElementById('pageForm').classList.toggle('hidden',p!=='form');
+  document.getElementById('pageAll').classList.toggle('hidden',p!=='all');
+  document.getElementById('tabPageForm').classList.toggle('active',p==='form');
+  document.getElementById('tabPageAll').classList.toggle('active',p==='all');
+  if(p==='all') loadReports();
+}
+const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderAllTable(reports){
+  const el=document.getElementById('allTable'); if(!el) return;
+  if(!reports.length){el.innerHTML='<p class="meta">No complaints stored yet.</p>';return;}
+  el.innerHTML='<table class="allTable"><thead><tr><th>Complaint ID</th><th>Who gave complaint</th><th>Phone</th><th>Place / Address</th><th>Date</th><th>Status</th></tr></thead><tbody>'+
+   reports.map(r=>`<tr><td><b>${escHtml(r.complaintId)}</b><br>${escHtml(r.title)}</td><td>${escHtml(r.reporterName)}<br><span class="meta">${escHtml(r.reporterEmail)}</span></td><td>${escHtml(r.phone||'-')}</td><td>${escHtml(r.place||'-')}<br><span class="meta">${escHtml(r.address||'')}</span></td><td>${new Date(r.createdAt).toLocaleString()}</td><td><span class="badge ${r.status.split(' ')[0]}">${escHtml(r.status)}</span></td></tr>`).join('')+
+   '</tbody></table>';
+}

@@ -1,0 +1,37 @@
+PERMANENT DATABASE + 3rd PAGE (ALL COMPLAINTS)
+Complaint lifetime pogadhu / Complaint will not be lost.
+
+PAGE 1: Get Started
+PAGE 2: Login / Register + Complaint Form
+PAGE 3: All Complaints (Admin only) - yaar complaint kuduthaanga, name, email, phone, place, address, date, status ellaame theriyum.
+
+STEP 1 - FREE DATABASE (Neon)
+1. Phone/laptop browser-la neon.tech open pannunga.
+2. Sign up free (Google login use pannalam).
+3. New Project create pannunga. Name: cyber-crime
+4. Connection string copy pannunga. Adhu postgresql:// nu start aagum.
+   IMPORTANT: Indha string yaarkittayum share pannaadhinga. Password maadhiri.
+
+STEP 2 - RENDER-LA PASTE
+1. render.com open pannunga, unga cyber-crime-reporting-system service click pannunga.
+2. Environment menu click pannunga.
+3. Add Environment Variable:
+   Key: DATABASE_URL
+   Value: Neon-la copy panna connection string paste pannunga.
+4. Save pannunga.
+
+STEP 3 - GITHUB UPLOAD
+1. Indha ZIP download panni Extract All pannunga.
+2. github.com/Muhibbasha/cyber-crime-reporting-system/upload/main open pannunga.
+3. choose your files -> Ctrl+A -> Open.
+4. Keela scroll panni Commit changes click pannunga.
+5. Render automatic update aagum, 3-5 minutes wait pannunga.
+
+STEP 4 - CHECK
+1. https://cyber-crime-reporting-system.onrender.com open pannunga.
+2. Admin login: use your personal admin ID (not shown on website)
+3. All Complaints button click pannunga = 3rd page.
+4. Ella complaint-um, yaar kuduthaanga-nu ellaame anga irukkum.
+5. Search panna mudiyum, CSV backup download panna mudiyum.
+
+NOTE: DATABASE_URL set panna dhaan permanent. Set pannala-na pazhaya maadhiri data pogalaam.

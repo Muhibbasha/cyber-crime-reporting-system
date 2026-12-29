@@ -31,3 +31,6 @@ button.primary { background: #2563eb; width: 100%; font-weight: bold; }
 .welcome-card p{color:#cbd5e1;font-size:16px;line-height:1.6}
 .get-started{background:linear-gradient(90deg,#2563eb,#06b6d4);color:#fff;font-size:19px;font-weight:bold;width:100%;padding:16px;border-radius:14px;margin:22px 0 10px;box-shadow:0 10px 25px rgba(37,99,235,.45)}
 .get-started:active{transform:scale(.98)}
+
+.pageTabs{display:flex;gap:10px;margin-bottom:16px}.pageTabs button{flex:1;padding:14px;font-weight:bold}.pageTabs button.active{background:#2563eb}
+.tableWrap{overflow-x:auto;margin:12px 0}.allTable{width:100%;border-collapse:collapse;min-width:760px}.allTable th,.allTable td{border:1px solid #334155;padding:10px;text-align:left;vertical-align:top;font-size:14px}.allTable th{background:#0f172a}
