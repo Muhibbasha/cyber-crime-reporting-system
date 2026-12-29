@@ -4,6 +4,7 @@ const API = '/api';
 let token = localStorage.getItem('token');
 let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
 let lastReports = [];
+const isAdminUser=()=>!!currentUser&&currentUser.role==='admin';
 
 async function api(path, options = {}) {
   const res = await fetch(API + path, {
@@ -62,6 +63,9 @@ document.getElementById('reportForm').onsubmit = async e => {
 };
 
 async function loadStats() {
+  const el=document.getElementById('stats');
+  if(!isAdminUser()){el.innerHTML='';el.classList.add('hidden');return;}
+  el.classList.remove('hidden');
   const { stats } = await api('/stats');
   document.getElementById('stats').innerHTML = [
     ['Total Reports', stats.total], ['Pending', stats.Pending],
@@ -74,8 +78,10 @@ async function loadReports() {
   const q = new URLSearchParams({ search: search.value, status: statusFilter.value });
   const { reports } = await api('/reports?' + q);
   lastReports = reports;
-  renderAllTable(reports);
-  const isAdmin = currentUser.role === 'admin';
+  const isAdmin = isAdminUser();
+  document.getElementById('allTable').classList.toggle('hidden',!isAdmin);
+  document.getElementById('allHint').classList.toggle('hidden',!isAdmin);
+  if(isAdmin) renderAllTable(reports); else document.getElementById('allTable').innerHTML='';
   document.getElementById('backupBtn').classList.toggle('hidden', !isAdmin);
   if (isAdmin && reports.length) {
     const byPlace = {};
@@ -89,7 +95,7 @@ async function loadReports() {
   }
   document.getElementById('listTitle').textContent =
     currentUser.role === 'admin' ? '📋 Page 3: All Complaints (Admin)' : '📋 My Complaints';
-  document.getElementById('tabPageAll').textContent = currentUser.role==='admin' ? '📋 All Complaints' : '📋 My Complaints';
+  const tabAll=document.getElementById('tabPageAll');tabAll.classList.remove('hidden');tabAll.textContent = isAdmin ? '📋 All Complaints' : '📋 My Complaints';
   reportList.innerHTML = reports.length ? reports.map(r => `
     <div class="report">
       <span class="badge ${r.status.split(' ')[0]}">${r.status}</span>
@@ -133,25 +139,29 @@ function render() {
   authSection.classList.toggle('hidden', loggedIn); if(loggedIn) document.getElementById('welcomeSection').classList.add('hidden');
   appSection.classList.toggle('hidden', !loggedIn);
   userBar.classList.toggle('hidden', !loggedIn);
+  if(!loggedIn){document.getElementById('tabPageAll').classList.add('hidden');document.getElementById('stats').classList.add('hidden');document.getElementById('backupBtn').classList.add('hidden');}
   if (loggedIn) {
-    userName.textContent = '👤 ' + currentUser.name + ' (' + currentUser.role + ')';
+    userName.textContent = '👤 ' + currentUser.name;
+    document.getElementById('stats').classList.toggle('hidden',!isAdminUser());
+    if(!isAdminUser()){document.getElementById('stats').innerHTML='';document.getElementById('backupBtn').classList.add('hidden');document.getElementById('placeSummary').innerHTML='';document.getElementById('allTable').innerHTML='';document.getElementById('allTable').classList.add('hidden');document.getElementById('allHint').classList.add('hidden');}
     loadReports(); loadStats();
   }
 }
 render();
 
-function downloadBackup() {
-  if (!lastReports.length) { alert('No complaints to download yet.'); return; }
-  const cols = ['complaintId','title','category','status','reporterName','reporterEmail','phone','place','address','description','suspectInfo','evidence','incidentDate','createdAt'];
-  const esc = v => '"' + String(v ?? '').replaceAll('"','""') + '"';
-  const csv = [cols.join(',')].concat(lastReports.map(r => cols.map(c => esc(r[c])).join(','))).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = 'cyber-crime-complaints-backup.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
+async function downloadBackup() {
+  if(!isAdminUser()){alert('Admin only');return;}
+  try{
+    const res=await fetch(API+'/backup',{headers:{Authorization:'Bearer '+token}});
+    if(!res.ok) throw new Error('Admin only');
+    const blob=await res.blob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='cyber-crime-complaints-backup.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }catch(e){alert(e.message);}
 }
-
 function showPage(p){
   document.getElementById('pageForm').classList.toggle('hidden',p!=='form');
   document.getElementById('pageAll').classList.toggle('hidden',p!=='all');
@@ -161,7 +171,7 @@ function showPage(p){
 }
 const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderAllTable(reports){
-  const el=document.getElementById('allTable'); if(!el) return;
+  const el=document.getElementById('allTable'); if(!el||!isAdminUser()){if(el)el.innerHTML='';return;}
   if(!reports.length){el.innerHTML='<p class="meta">No complaints stored yet.</p>';return;}
   el.innerHTML='<table class="allTable"><thead><tr><th>Complaint ID</th><th>Who gave complaint</th><th>Phone</th><th>Place / Address</th><th>Date</th><th>Status</th></tr></thead><tbody>'+
    reports.map(r=>`<tr><td><b>${escHtml(r.complaintId)}</b><br>${escHtml(r.title)}</td><td>${escHtml(r.reporterName)}<br><span class="meta">${escHtml(r.reporterEmail)}</span></td><td>${escHtml(r.phone||'-')}</td><td>${escHtml(r.place||'-')}<br><span class="meta">${escHtml(r.address||'')}</span></td><td>${new Date(r.createdAt).toLocaleString()}</td><td><span class="badge ${r.status.split(' ')[0]}">${escHtml(r.status)}</span></td></tr>`).join('')+

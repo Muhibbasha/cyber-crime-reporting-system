@@ -52,10 +52,10 @@
 <main id="appSection" class="hidden">
   <nav class="pageTabs">
     <button id="tabPageForm" class="active" onclick="showPage('form')">📝 Complaint Form</button>
-    <button id="tabPageAll" onclick="showPage('all')">📋 All Complaints</button>
+    <button id="tabPageAll" class="hidden" onclick="showPage('all')">📋 My Complaints</button>
   </nav>
   <div id="pageForm">
-  <section class="stats" id="stats"></section>
+  <section class="stats hidden" id="stats"></section>
 
   <section class="card">
     <h2>📝 Report a Cyber Crime</h2>
@@ -82,9 +82,9 @@
   </div>
   <div id="pageAll" class="hidden">
   <section class="card">
-    <h2 id="listTitle">📋 All Complaints</h2>
-    <p class="hint" id="allHint">Ella complaint-um inga store aagum. Yaar complaint kuduthaanga-nu ellaame theriyum.</p>
-    <div id="allTable" class="tableWrap"></div>
+    <h2 id="listTitle">📋 My Complaints</h2>
+    <p class="hint hidden" id="allHint">Ella complaint-um inga store aagum. Yaar complaint kuduthaanga-nu ellaame theriyum.</p>
+    <div id="allTable" class="tableWrap hidden"></div>
     <div class="filters">
       <input type="text" id="search" placeholder="Search complaint ID / title..." oninput="loadReports()">
       <select id="statusFilter" onchange="loadReports()">

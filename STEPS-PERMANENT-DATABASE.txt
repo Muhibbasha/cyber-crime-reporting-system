@@ -4,6 +4,7 @@ Complaint lifetime pogadhu / Complaint will not be lost.
 PAGE 1: Get Started
 PAGE 2: Login / Register + Complaint Form
 PAGE 3: All Complaints (Admin only) - yaar complaint kuduthaanga, name, email, phone, place, address, date, status ellaame theriyum.
+Regular users-ku All Complaints, backup CSV, stats/sector theriyaadhu. Avanga own My Complaints mattum paakalaam.
 
 STEP 1 - FREE DATABASE (Neon)
 1. Phone/laptop browser-la neon.tech open pannunga.
