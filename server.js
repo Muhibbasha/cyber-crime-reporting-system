@@ -114,7 +114,7 @@ async function handleAPI(req, res, url) {
       complaintId: 'CC' + new Date().getFullYear() + String(db.nextReportId).padStart(5, '0'),
       userId: user.id, reporterName: user.name, reporterEmail: user.email,
       title: b.title, category: b.category, description: b.description,
-      incidentDate: b.incidentDate || '', suspectInfo: b.suspectInfo || '',
+      incidentDate: b.incidentDate || '', place: b.place || '', address: b.address || '', phone: b.phone || '', suspectInfo: b.suspectInfo || '',
       evidence: b.evidence || '', status: 'Pending', adminRemark: '',
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     };

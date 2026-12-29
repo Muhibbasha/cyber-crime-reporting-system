@@ -53,7 +53,7 @@ document.getElementById('reportForm').onsubmit = async e => {
   try {
     const data = await api('/reports', { method: 'POST', body: JSON.stringify({
       title: title.value, category: category.value, description: description.value,
-      incidentDate: incidentDate.value, suspectInfo: suspectInfo.value, evidence: evidence.value }) });
+      incidentDate: incidentDate.value, place: place.value, address: address.value, phone: phone.value, suspectInfo: suspectInfo.value, evidence: evidence.value }) });
     reportMsg.textContent = '✅ ' + data.message + '. Complaint ID: ' + data.report.complaintId;
     e.target.reset();
     loadReports(); loadStats();
@@ -81,6 +81,9 @@ async function loadReports() {
       <p class="meta">Complaint ID: <b>${r.complaintId}</b> | ${r.category} |
         ${new Date(r.createdAt).toLocaleString()}${currentUser.role === 'admin' ? ' | By: ' + r.reporterName + ' (' + r.reporterEmail + ')' : ''}</p>
       <p>${r.description}</p>
+      ${r.place ? `<p class="meta">📍 Place: ${r.place}</p>` : ''}
+      ${r.address ? `<p class="meta">🏠 Address: ${r.address}</p>` : ''}
+      ${r.phone ? `<p class="meta">📱 Phone: ${r.phone}</p>` : ''}
       ${r.suspectInfo ? `<p class="meta">Suspect: ${r.suspectInfo}</p>` : ''}
       ${r.evidence ? `<p class="meta">Evidence: ${r.evidence}</p>` : ''}
       ${r.adminRemark ? `<p class="meta">Admin remark: ${r.adminRemark}</p>` : ''}
