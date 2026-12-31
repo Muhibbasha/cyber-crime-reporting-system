@@ -28,6 +28,10 @@
 
 <!-- Login / Register -->
 <section id="authSection" class="card hidden">
+  <div class="navButtons">
+    <button type="button" class="navBtn" onclick="goBack()">← Go Back</button>
+    <button type="button" class="navBtn homeBtn" onclick="goHome()">🏠 Home</button>
+  </div>
   <div class="tabs">
     <button id="tabLogin" class="active" onclick="showTab('login')">Login</button>
     <button id="tabRegister" onclick="showTab('register')">Register</button>
@@ -50,6 +54,10 @@
 
 <!-- Main app -->
 <main id="appSection" class="hidden">
+  <div class="navButtons">
+    <button type="button" class="navBtn" onclick="goBack()">← Go Back</button>
+    <button type="button" class="navBtn homeBtn" onclick="goHome()">🏠 Home</button>
+  </div>
   <nav class="pageTabs">
     <button id="tabPageForm" class="active" onclick="showPage('form')">📝 Complaint Form</button>
     <button id="tabPageAll" class="hidden" onclick="showPage('all')">📋 My Complaints</button>

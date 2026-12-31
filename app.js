@@ -1,4 +1,39 @@
-function getStarted(){document.getElementById('welcomeSection').classList.add('hidden');document.getElementById('authSection').classList.remove('hidden');}
+// --- Navigation: Go Back + Home ---
+let viewHistory=['welcome'];
+let currentView='welcome';
+function showView(view,push=true){
+  currentView=view;
+  const welcome=document.getElementById('welcomeSection');
+  const auth=document.getElementById('authSection');
+  const app=document.getElementById('appSection');
+  welcome.classList.toggle('hidden',view!=='welcome');
+  auth.classList.toggle('hidden',!(view==='login'||view==='register'));
+  app.classList.toggle('hidden',!(view==='form'||view==='all'));
+  if(view==='login'||view==='register'){
+    document.getElementById('loginForm').classList.toggle('hidden',view!=='login');
+    document.getElementById('registerForm').classList.toggle('hidden',view!=='register');
+    document.getElementById('tabLogin').classList.toggle('active',view==='login');
+    document.getElementById('tabRegister').classList.toggle('active',view==='register');
+  }
+  if(view==='form'||view==='all'){
+    document.getElementById('pageForm').classList.toggle('hidden',view!=='form');
+    document.getElementById('pageAll').classList.toggle('hidden',view!=='all');
+    document.getElementById('tabPageForm').classList.toggle('active',view==='form');
+    document.getElementById('tabPageAll').classList.toggle('active',view==='all');
+    if(view==='all'&&typeof loadReports==='function'&&token) loadReports();
+  }
+  if(push&&viewHistory[viewHistory.length-1]!==view) viewHistory.push(view);
+  window.scrollTo(0,0);
+}
+function goHome(){viewHistory=['welcome'];showView('welcome',false);}
+function goBack(){
+  if(viewHistory.length>1){viewHistory.pop();showView(viewHistory[viewHistory.length-1],false);}
+  else goHome();
+}
+function getStarted(){
+  if(token) showView('form');
+  else showView('login');
+}
 // Cyber Crime Reporting System - Frontend
 const API = '/api';
 let token = localStorage.getItem('token');
@@ -16,12 +51,7 @@ async function api(path, options = {}) {
   return data;
 }
 
-function showTab(tab) {
-  document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-  document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-}
+function showTab(tab){showView(tab);}
 
 function setSession(data) {
   token = data.token; currentUser = data.user;
@@ -30,7 +60,7 @@ function setSession(data) {
   render();
 }
 function logout() {
-  token = null; currentUser = null;
+  token = null; currentUser = null; viewHistory=['welcome']; currentView='welcome';
   localStorage.removeItem('token'); localStorage.removeItem('user');
   render();
 }
@@ -75,8 +105,10 @@ async function loadStats() {
 }
 
 async function loadReports() {
+  if(!token||!currentUser) return;
   const q = new URLSearchParams({ search: search.value, status: statusFilter.value });
   const { reports } = await api('/reports?' + q);
+  if(!token||!currentUser) return;
   lastReports = reports;
   const isAdmin = isAdminUser();
   document.getElementById('allTable').classList.toggle('hidden',!isAdmin);
@@ -136,9 +168,19 @@ async function deleteReport(id) {
 
 function render() {
   const loggedIn = !!token;
-  authSection.classList.toggle('hidden', loggedIn); if(loggedIn) document.getElementById('welcomeSection').classList.add('hidden');
-  appSection.classList.toggle('hidden', !loggedIn);
   userBar.classList.toggle('hidden', !loggedIn);
+  if(loggedIn){
+    if(currentView==='welcome'||currentView==='login'||currentView==='register'){
+      // Fresh login / page load with session: go to complaint form.
+      // But if user pressed Home while logged in, render() is not re-called, so Home stays.
+      viewHistory=['welcome','form']; showView('form',false);
+    } else {
+      showView(currentView,false);
+    }
+  } else {
+    if(currentView==='form'||currentView==='all'){viewHistory=['welcome'];showView('welcome',false);}
+    else showView(currentView,false);
+  }
   if(!loggedIn){document.getElementById('tabPageAll').classList.add('hidden');document.getElementById('stats').classList.add('hidden');document.getElementById('backupBtn').classList.add('hidden');}
   if (loggedIn) {
     userName.textContent = '👤 ' + currentUser.name;
@@ -162,13 +204,7 @@ async function downloadBackup() {
     URL.revokeObjectURL(a.href);
   }catch(e){alert(e.message);}
 }
-function showPage(p){
-  document.getElementById('pageForm').classList.toggle('hidden',p!=='form');
-  document.getElementById('pageAll').classList.toggle('hidden',p!=='all');
-  document.getElementById('tabPageForm').classList.toggle('active',p==='form');
-  document.getElementById('tabPageAll').classList.toggle('active',p==='all');
-  if(p==='all') loadReports();
-}
+function showPage(p){showView(p);}
 const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderAllTable(reports){
   const el=document.getElementById('allTable'); if(!el||!isAdminUser()){if(el)el.innerHTML='';return;}

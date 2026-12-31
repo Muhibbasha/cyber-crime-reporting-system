@@ -34,3 +34,9 @@ button.primary { background: #2563eb; width: 100%; font-weight: bold; }
 
 .pageTabs{display:flex;gap:10px;margin-bottom:16px}.pageTabs button{flex:1;padding:14px;font-weight:bold}.pageTabs button.active{background:#2563eb}
 .tableWrap{overflow-x:auto;margin:12px 0}.allTable{width:100%;border-collapse:collapse;min-width:760px}.allTable th,.allTable td{border:1px solid #334155;padding:10px;text-align:left;vertical-align:top;font-size:14px}.allTable th{background:#0f172a}
+
+.navButtons{display:flex;gap:10px;margin-bottom:16px}
+.navBtn{flex:1;padding:12px;font-weight:bold;background:#334155}
+.navBtn:hover{background:#475569}
+.homeBtn{background:#0f766e}
+.homeBtn:hover{background:#115e59}
