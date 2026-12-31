@@ -8,19 +8,22 @@ function showView(view,push=true){
   const app=document.getElementById('appSection');
   welcome.classList.toggle('hidden',view!=='welcome');
   auth.classList.toggle('hidden',!(view==='login'||view==='register'));
-  app.classList.toggle('hidden',!(view==='form'||view==='all'));
+  app.classList.toggle('hidden',!(view==='form'||view==='all'||view==='profile'));
   if(view==='login'||view==='register'){
     document.getElementById('loginForm').classList.toggle('hidden',view!=='login');
     document.getElementById('registerForm').classList.toggle('hidden',view!=='register');
     document.getElementById('tabLogin').classList.toggle('active',view==='login');
     document.getElementById('tabRegister').classList.toggle('active',view==='register');
   }
-  if(view==='form'||view==='all'){
+  if(view==='form'||view==='all'||view==='profile'){
     document.getElementById('pageForm').classList.toggle('hidden',view!=='form');
     document.getElementById('pageAll').classList.toggle('hidden',view!=='all');
+    document.getElementById('pageProfile').classList.toggle('hidden',view!=='profile');
     document.getElementById('tabPageForm').classList.toggle('active',view==='form');
     document.getElementById('tabPageAll').classList.toggle('active',view==='all');
+    document.getElementById('tabPageProfile').classList.toggle('active',view==='profile');
     if(view==='all'&&typeof loadReports==='function'&&token) loadReports();
+    if(view==='profile'&&typeof loadProfile==='function'&&token) loadProfile();
   }
   if(push&&viewHistory[viewHistory.length-1]!==view) viewHistory.push(view);
   window.scrollTo(0,0);
@@ -178,7 +181,7 @@ function render() {
       showView(currentView,false);
     }
   } else {
-    if(currentView==='form'||currentView==='all'){viewHistory=['welcome'];showView('welcome',false);}
+    if(currentView==='form'||currentView==='all'||currentView==='profile'){viewHistory=['welcome'];showView('welcome',false);}
     else showView(currentView,false);
   }
   if(!loggedIn){document.getElementById('tabPageAll').classList.add('hidden');document.getElementById('stats').classList.add('hidden');document.getElementById('backupBtn').classList.add('hidden');}
@@ -212,4 +215,59 @@ function renderAllTable(reports){
   el.innerHTML='<table class="allTable"><thead><tr><th>Complaint ID</th><th>Who gave complaint</th><th>Phone</th><th>Place / Address</th><th>Date</th><th>Status</th></tr></thead><tbody>'+
    reports.map(r=>`<tr><td><b>${escHtml(r.complaintId)}</b><br>${escHtml(r.title)}</td><td>${escHtml(r.reporterName)}<br><span class="meta">${escHtml(r.reporterEmail)}</span></td><td>${escHtml(r.phone||'-')}</td><td>${escHtml(r.place||'-')}<br><span class="meta">${escHtml(r.address||'')}</span></td><td>${new Date(r.createdAt).toLocaleString()}</td><td><span class="badge ${r.status.split(' ')[0]}">${escHtml(r.status)}</span></td></tr>`).join('')+
    '</tbody></table>';
+}
+
+
+// --- Profile page (admin sees own admin profile; user sees only own profile) ---
+function showProfile(){
+  if(!token||!currentUser){showView('login');return;}
+  showView('profile');
+}
+async function loadProfile(){
+  const el=document.getElementById('profileContent');
+  if(!el||!token||!currentUser) return;
+  el.innerHTML='<p class="hint">Loading profile...</p>';
+  try{
+    // /auth/me returns only the logged-in person's own details.
+    const me=await api('/auth/me');
+    if(me&&me.user){currentUser=me.user;localStorage.setItem('user',JSON.stringify(currentUser));userName.textContent='👤 '+currentUser.name;}
+    const admin=isAdminUser();
+    let statsHtml='';
+    let actionButtons='';
+    if(admin){
+      const {stats}=await api('/stats');
+      statsHtml='<div class="stats profileStats">'+[
+        ['Total Complaints',stats.total],['Pending',stats.Pending],
+        ['Under Investigation',stats['Under Investigation']],
+        ['Resolved',stats.Resolved],['Rejected',stats.Rejected]
+      ].map(([label,n])=>`<div class="stat"><b>${n}</b>${label}</div>`).join('')+'</div>';
+      actionButtons=
+        '<button type="button" class="primary profileAction" onclick="showPage(\'all\')">📋 All Complaints</button>'+
+        '<button type="button" class="profileAction backupAction" onclick="downloadBackup()">⬇ Backup (Excel CSV)</button>';
+    }else{
+      const {reports}=await api('/reports');
+      const pending=reports.filter(r=>r.status==='Pending').length;
+      const resolved=reports.filter(r=>r.status==='Resolved').length;
+      statsHtml='<div class="stats profileStats">'+[
+        ['My Complaints',reports.length],['Pending',pending],['Resolved',resolved]
+      ].map(([label,n])=>`<div class="stat"><b>${n}</b>${label}</div>`).join('')+'</div>';
+      actionButtons='<button type="button" class="primary profileAction" onclick="showPage(\'all\')">📋 My Complaints</button>';
+    }
+    const initial=escHtml((currentUser.name||'?').trim().charAt(0).toUpperCase()||'?');
+    el.innerHTML=
+      '<div class="profileHead">'+
+        '<div class="profileAvatar">'+initial+'</div>'+
+        '<div><h2>'+escHtml(currentUser.name)+'</h2>'+
+        '<p class="meta">'+escHtml(currentUser.email)+'</p>'+
+        '<span class="badge '+(admin?'Resolved':'Under')+'">'+(admin?'👑 Admin':'👤 User')+'</span></div>'+
+      '</div>'+
+      statsHtml+
+      '<div class="profileButtons">'+actionButtons+
+        '<button type="button" class="profileAction" onclick="goBack()">← Go Back</button>'+
+        '<button type="button" class="profileAction homeBtn" onclick="goHome()">🏠 Home</button>'+
+        '<button type="button" class="profileAction logoutBtn" onclick="logout()">Logout</button>'+
+      '</div>';
+  }catch(err){
+    el.innerHTML='<p class="error">'+escHtml(err.message)+'</p>';
+  }
 }

@@ -40,3 +40,17 @@ button.primary { background: #2563eb; width: 100%; font-weight: bold; }
 .navBtn:hover{background:#475569}
 .homeBtn{background:#0f766e}
 .homeBtn:hover{background:#115e59}
+
+.profileBtn{background:#334155;font-weight:bold}
+.profileBtn:hover{background:#475569}
+#userBar{display:flex;gap:8px;align-items:center}
+.profileCard{max-width:760px;margin:0 auto 20px}
+.profileHead{display:flex;gap:18px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.profileHead h2{margin:0 0 6px;font-size:28px;word-break:break-word}
+.profileHead .meta{word-break:break-all;margin:0 0 10px}
+.profileAvatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:bold;color:#fff;flex:0 0 auto}
+.profileStats{margin-bottom:20px}
+.profileButtons{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.profileAction{width:100%;padding:14px;font-weight:bold}
+.backupAction{background:#0f766e}
+.logoutBtn{background:#b91c1c}
